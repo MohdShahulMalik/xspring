@@ -97,6 +97,41 @@ $ xspring quick -e -m
 🎫 Artifact ID: user-service
 ```
 
+### Scaffolding a new project: `xspring new`
+
+`xspring new` scaffolds a new Spring Boot project.
+
+**No flags**: it goes into pure interactivity mode, prompting for every field, like bare `xspring`.
+
+**Any scaffolding flag**: it scaffolds non-interactively. Nothing is prompted for; a terminal is not required. Every flag is optional. Fields you don't provide fall back to sensible defaults: `com.example` for group id, `demo` for artifact id, the artifact id for the display name, and the Spring Initializr metadata defaults for project type, language, Spring Boot version, packaging, Java version and description. Partial flag sets are always valid. Provided values are validated against the Initializr catalog with clear errors.
+
+```bash
+# fully non-interactive, no TTY needed
+xspring new -o my-app --artifact-id my-app
+xspring new --artifact-id orders-service --group-id com.acme -d web,data-jpa,h2
+xspring new -m -o my-app --artifact-id orders-service   # Maven
+xspring new --type gradle-project-kotlin --language kotlin --java-version 21
+xspring new --no-git -o my-app --artifact-id my-app     # skip git init
+```
+
+Flags:
+
+| Flag | Effect |
+|---|---|
+| `-g`, `--group-id` | group id, e.g. `com.example`. Default `com.example`. |
+| `-a`, `--artifact-id` | artifact id, e.g. `my-awesome-project`. Default `demo`. |
+| `-n`, `--name` | display name. Default: the artifact id. |
+| `--description` | project description. Default: the Initializr default. |
+| `-t`, `--type` | `maven-project`, `gradle-project`, `gradle-project-kotlin`, ... See `xspring list --type`. Default: Initializr default. |
+| `-m`, `--maven` | shorthand for `--type maven-project`. Conflicts with `--type`. |
+| `-l`, `--language` | `java`, `kotlin`, `groovy`. Default: Initializr default. |
+| `-b`, `--boot-version` | Spring Boot version, e.g. `4.1.1`. Default: Initializr default. See `xspring list --boot`. |
+| `--packaging` | `jar`, `war`. Default: Initializr default. |
+| `-j`, `--java-version` | `17`, `21`, `25`, ... See `xspring list --java`. Default: Initializr default. |
+| `-d`, `--deps` | comma-separated dependency ids, e.g. `web,data-jpa,security`. See `xspring list --deps`. |
+
+The global `-o`/`--output`, `--no-git`/`-ng`, `-v`/`-q` flags also apply. Only `new`-specific scaffolding flags select non-interactive mode; `-o`, `--no-git`, `-ng`, `-v`, `-q` apply in both modes and don't choose one. Bare `xspring new`, no scaffolding flag, is interactive.
+
 ### Adding dependencies to an existing project
 
 ```bash
