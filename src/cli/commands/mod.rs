@@ -3,13 +3,23 @@ use clap::{ArgAction, ArgGroup, Subcommand};
 #[derive(Subcommand, Debug)]
 #[allow(clippy::large_enum_variant)]
 pub enum Commands {
+    /// Scaffold a new Spring Boot project with Initializr defaults.
+    ///
+    /// Always prompts for group id and artifact id. By default also prompts
+    /// for display name and description; `-e`/`--extended` skips those.
+    /// `-d`/`--deps` adds the dependency picker. `-m`/`--maven` uses Maven
+    /// instead of the Initializr project type default. Everything else uses
+    /// Initializr metadata defaults.
     Quick {
+        /// Use `maven-project`.
         #[arg(short = 'm', long, action = ArgAction::SetTrue)]
         maven: bool,
 
+        /// Skip the display name and description prompts.
         #[arg(short = 'e', long, action = ArgAction::SetTrue)]
         extended: bool,
 
+        /// Add the dependency picker.
         #[arg(short = 'd', long, action = ArgAction::SetTrue)]
         deps: bool,
     },
@@ -76,7 +86,17 @@ pub enum Commands {
         deps: Option<Vec<String>>,
     },
 
+    /// Add dependencies to an existing Maven or Gradle project.
+    ///
+    /// Finds the build file in the target directory, checking `pom.xml`
+    /// first, then `build.gradle.kts`, then `build.gradle`. Adds to the
+    /// dependencies block and leaves everything else in the file alone.
+    /// Dependencies already present are skipped. Without `-d`/`--deps`,
+    /// pick from the catalog interactively. Unknown ids are rejected before
+    /// anything is written.
     Add {
+        /// Comma-separated dependency ids, e.g. web,data-jpa. Without this,
+        /// pick from the catalog interactively. See `xspring list --deps`.
         #[arg(short = 'd', long, value_delimiter = ',')]
         deps: Option<Vec<String>>,
     },
@@ -87,19 +107,29 @@ pub enum Commands {
             .multiple(false)
             .args(["java", "boot", "project_type", "language", "deps"]),
     ))]
+    /// Print available values from the Spring Initializr catalog.
+    ///
+    /// Choose exactly one of `-j`/`--java`, `-b`/`--boot`,
+    /// `-t`/`--type`, `-l`/`--language`, `-d`/`--deps`.
+    /// `-s`/`--search` filters the dependency list and requires `-d`.
     List {
+        /// List available Java versions.
         #[arg(short = 'j', long, action = ArgAction::SetTrue)]
         java: bool,
 
+        /// List available Spring Boot versions.
         #[arg(short = 'b', long, action = ArgAction::SetTrue)]
         boot: bool,
 
+        /// List available project types.
         #[arg(short = 't', long = "type", action = ArgAction::SetTrue)]
         project_type: bool,
 
+        /// List available languages.
         #[arg(short = 'l', long, action = ArgAction::SetTrue)]
         language: bool,
 
+        /// List available dependencies, grouped by category.
         #[arg(short = 'd', long, action = ArgAction::SetTrue)]
         deps: bool,
 
